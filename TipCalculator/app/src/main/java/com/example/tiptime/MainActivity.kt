@@ -15,10 +15,12 @@
  */
 package com.example.tiptime
 
+import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -55,7 +57,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.material3.Icon
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,9 +83,14 @@ fun TipTimeLayout() {
     // Idehoisztoltam
     var amountInput: String by remember { mutableStateOf("") }
     val amount: Double = amountInput.toDoubleOrNull() ?: 0.0
+
+    var percentInput: String by remember { mutableStateOf("") }
+    val percent: Double = percentInput.toDoubleOrNull() ?: 0.0
+
     var roundUp: Boolean by remember { mutableStateOf(false) }
 
-    val tip = calculateTip(amount = amount, roundUp = roundUp)
+
+    val tip = calculateTip(amount = amount, tipPercent = percent,  roundUp = roundUp)
 
     Column(
         modifier = Modifier
@@ -100,9 +109,17 @@ fun TipTimeLayout() {
         )
         EditNumberField(
             label = R.string.bill_amount, // label resource ID
+            leadingIcon = R.drawable.money,
             value = amountInput, // emitt hoisztolok!
             onValueChange = { amountInput = it }, // meg tobb hoisztolasi!
-            modifier = Modifier.padding(32.dp).fillMaxWidth()
+            modifier = Modifier.padding(bottom =24.dp).fillMaxWidth()
+        )
+        EditNumberField(
+            label = R.string.how_was_the_service, // label resource ID
+            leadingIcon = R.drawable.percent,
+            value = percentInput,
+            onValueChange = { percentInput = it },
+            modifier = Modifier.padding(bottom = 32.dp).fillMaxWidth()
         )
         Text(
             text = stringResource(R.string.tip_amount, tip),
@@ -120,6 +137,7 @@ fun TipTimeLayout() {
 @Composable
 fun EditNumberField(
     @StringRes label: Int,
+    @DrawableRes leadingIcon: Int,
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -133,8 +151,9 @@ fun EditNumberField(
 
     TextField( value = value, // hoisztolt value egyenesen bele a TextField.value-ba
                onValueChange = onValueChange, // { amountInput = it }, // hoisztolandusz!
+               leadingIcon = { Icon(painter = painterResource(id = leadingIcon), contentDescription = null) },
                 // itt teszi bele a %s sablonba a tipet, azt meg a labelbe
-               label = { Text( stringResource(R.string.bill_amount) ) },
+               label = { Text( stringResource(label) ) },
                // Android NumPad a teljes billentyuzet helyett
                keyboardOptions = KeyboardOptions.Default.copy(
                                     keyboardType = KeyboardType.Number,
