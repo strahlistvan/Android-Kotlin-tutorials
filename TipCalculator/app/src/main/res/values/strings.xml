@@ -19,5 +19,5 @@
     <string name="calculate_tip">No és a Borravaló? Segítsek számolni?</string>
     <string name="bill_amount">Ennyit költöttél:</string>
     <string name="tip_amount">Jatt: %s</string>
-    <string name="how_was_the_service">Milyen volt a kiszolgálás?</string>
+    <string name="round_tip_up">Felkerekítés?</string>
 </resources>

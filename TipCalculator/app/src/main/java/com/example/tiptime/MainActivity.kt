@@ -49,7 +49,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import java.text.DecimalFormat
 import java.util.Locale
 import androidx.annotation.StringRes
-import androidx.compose.runtime.MutableState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Switch
 import androidx.compose.ui.text.input.ImeAction
 
 class MainActivity : ComponentActivity() {
@@ -74,14 +79,16 @@ fun TipTimeLayout() {
     // Idehoisztoltam
     var amountInput: String by remember { mutableStateOf("") }
     val amount: Double = amountInput.toDoubleOrNull() ?: 0.0
-    val tip = calculateTip(amount)
-    //var tipInput: MutableState<String> = remember { mutableStateOf("") }
+    var roundUp: Boolean by remember { mutableStateOf(false) }
+
+    val tip = calculateTip(amount = amount, roundUp = roundUp)
 
     Column(
         modifier = Modifier
             .statusBarsPadding()
             .padding(horizontal = 40.dp)
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState()), // telefon forgatasanak kezelese
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -91,15 +98,22 @@ fun TipTimeLayout() {
                 .padding(bottom = 16.dp, top = 40.dp)
                 .align(alignment = Alignment.Start)
         )
-        EditNumberField( label = R.string.bill_amount, // label resource ID
-                         value = amountInput, // emitt hoisztolok!
-                         onValueChange = { amountInput = it }, // meg tobb hoisztolasi!
-                         modifier = Modifier.padding(32.dp).fillMaxWidth() )
+        EditNumberField(
+            label = R.string.bill_amount, // label resource ID
+            value = amountInput, // emitt hoisztolok!
+            onValueChange = { amountInput = it }, // meg tobb hoisztolasi!
+            modifier = Modifier.padding(32.dp).fillMaxWidth()
+        )
         Text(
             text = stringResource(R.string.tip_amount, tip),
             style = MaterialTheme.typography.displaySmall
         )
         Spacer(modifier = Modifier.height(150.dp))
+        RoundTheTipRow(
+            roundUp = roundUp, // remember MutableState
+            onRoundUpChange = { roundUp = it },
+            modifier = Modifier.padding(24.dp)
+        )
     }
 }
 
@@ -131,13 +145,35 @@ fun EditNumberField(
     )
 }
 
+@Composable
+fun RoundTheTipRow(
+    modifier: Modifier = Modifier
+   ,roundUp: Boolean
+   ,onRoundUpChange: (Boolean) -> Unit,
+){
+    Row( modifier = modifier
+        .fillMaxWidth()
+        .size(48.dp)
+        ,verticalAlignment = Alignment.CenterVertically
+    ){
+     Text(stringResource(R.string.round_tip_up))
+     Switch( checked = roundUp // parameterbol hoisztolva
+            ,onCheckedChange = onRoundUpChange // parameterbol hoisztolva
+            ,modifier = modifier.fillMaxWidth().wrapContentWidth(Alignment.End)
+     )
+    }
+}
+
 /**
  * Calculates the tip based on the user input and format the tip amount
  * according to the local currency.
  * Example would be "$10.00" or "3 500 Ft".
  */
-private fun calculateTip(amount: Double, tipPercent: Double = 15.0): String {
-    val tip: Double = tipPercent / 100 * amount
+private fun calculateTip(amount: Double, tipPercent: Double = 15.0, roundUp: Boolean = false): String {
+    var tip: Double = tipPercent / 100 * amount
+    if (roundUp) {
+        tip = 100 * kotlin.math.ceil(tip / 100)
+    }
 
     val hunLocale = Locale("hu", "HU")
     val currencyFormatter: DecimalFormat = NumberFormat.getCurrencyInstance(hunLocale) as DecimalFormat
