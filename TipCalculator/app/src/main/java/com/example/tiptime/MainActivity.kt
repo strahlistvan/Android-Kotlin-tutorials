@@ -34,7 +34,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,6 +48,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
 import java.text.DecimalFormat
 import java.util.Locale
+import androidx.annotation.StringRes
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.text.input.ImeAction
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,6 +75,7 @@ fun TipTimeLayout() {
     var amountInput: String by remember { mutableStateOf("") }
     val amount: Double = amountInput.toDoubleOrNull() ?: 0.0
     val tip = calculateTip(amount)
+    //var tipInput: MutableState<String> = remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -88,9 +91,10 @@ fun TipTimeLayout() {
                 .padding(bottom = 16.dp, top = 40.dp)
                 .align(alignment = Alignment.Start)
         )
-        EditNumberField( value = amountInput, // emitt hoisztolok!
+        EditNumberField( label = R.string.bill_amount, // label resource ID
+                         value = amountInput, // emitt hoisztolok!
                          onValueChange = { amountInput = it }, // meg tobb hoisztolasi!
-                         modifier = Modifier.padding(24.dp).fillMaxWidth() )
+                         modifier = Modifier.padding(32.dp).fillMaxWidth() )
         Text(
             text = stringResource(R.string.tip_amount, tip),
             style = MaterialTheme.typography.displaySmall
@@ -101,11 +105,12 @@ fun TipTimeLayout() {
 
 @Composable
 fun EditNumberField(
+    @StringRes label: Int,
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-      // Hoisztolva ide: TimTimeLayout
+      // Hoisztolva ide: TipTimeLayout
      // var amountInput: MutableState<String> = mutableStateOf("0")
     // var amountInput: MutableState<String> = remember { mutableStateOf("0") }
    //  var amountInput : String by remember { mutableStateOf("0") }
@@ -117,7 +122,10 @@ fun EditNumberField(
                 // itt teszi bele a %s sablonba a tipet, azt meg a labelbe
                label = { Text( stringResource(R.string.bill_amount) ) },
                // Android NumPad a teljes billentyuzet helyett
-               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+               keyboardOptions = KeyboardOptions.Default.copy(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done // pipa gomb az Android billentyuzeten
+               ),
                singleLine = true,
                modifier = modifier
     )
