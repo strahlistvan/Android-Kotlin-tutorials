@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Galéria Cicária</string>
+    <string name="artist1">Zsíros B. Ödön</string>
+    <string name="title1">Reflexió</string>
+    <string name="artist2">Kandisz Nóra</string>
+    <string name="title2">MotivÁllat</string>
+    <string name="artist3">Disznó-Vágássy Ferry</string>
+    <string name="title3">Egzisztenciális talány</string>
+    <string name="artist4">Dr. Akula-Végh Béla</string>
+    <string name="title4">Fővadász zsákmánnyal</string>
+    <string name="artist5">Lukapop Simon</string>
+    <string name="title5">Csendélet</string>
+    <string name="author">Készítette</string>
+    <string name="next_button">Következő</string>
+    <string name="prev_button">Előző</string>
+</resources>
