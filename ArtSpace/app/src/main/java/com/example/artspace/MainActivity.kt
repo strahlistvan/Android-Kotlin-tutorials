@@ -12,7 +12,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -38,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -68,9 +75,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-class Artwork(var imgResourceId: Int,
-              var titleStringId: Int,
-              var artistStringId: Int)
+class Artwork(
+    var imgResourceId: Int,
+    var titleStringId: Int,
+    var artistStringId: Int
+)
 
 val myImgResList = listOf(
     Artwork(imgResourceId = R.drawable.cica1,  titleStringId = R.string.title1, artistStringId = R.string.artist1)
@@ -80,22 +89,41 @@ val myImgResList = listOf(
    ,Artwork(imgResourceId = R.drawable.kutya2, titleStringId = R.string.title5, artistStringId = R.string.artist5)
 )
 
-@SuppressLint("AutoboxingStateCreation")
+@SuppressLint("AutoboxingStateCreation", "ConfigurationScreenWidthHeight")
 @Composable
 fun ArtSpace(modifier: Modifier = Modifier) {
+
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
     var currentArtworkIndex by remember { mutableStateOf(0) }
     val currentArtwork: Artwork = myImgResList[currentArtworkIndex]
 
-    Column( modifier = modifier.fillMaxSize().padding(32.dp).verticalScroll(rememberScrollState())
+    Column( modifier = modifier.fillMaxSize()
+                               .padding(32.dp)
+                               .verticalScroll(rememberScrollState())
+                               .pointerInput(currentArtworkIndex) {
+                                    var totalDrag = 0f
+                                    detectHorizontalDragGestures(
+                                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                                        onDragEnd = {
+                                            if (totalDrag > 40.dp.toPx()) {
+                                                currentArtworkIndex = prevState(currentArtworkIndex)
+                                            }
+                                            else if (totalDrag < -40.dp.toPx()) {
+                                                currentArtworkIndex = nextState(currentArtworkIndex)
+                                            }
+                                        }
+                                    )
+                                }
            ,horizontalAlignment = Alignment.CenterHorizontally
            ,verticalArrangement = Arrangement.Top
     ) {
-       // Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(48.dp))
         Image(
             painter = painterResource(id = currentArtwork.imgResourceId)
            ,contentDescription = stringResource(id = currentArtwork.titleStringId)
-           ,modifier = modifier.padding(top = 24.dp)
+           ,contentScale = ContentScale.Fit
+           ,modifier = Modifier.fillMaxWidth().height(screenHeight / 2).padding(top = 48.dp)
         )
 
         Text(
@@ -141,8 +169,24 @@ fun MyLittleButton(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Preview(showBackground = true)
 @Composable
 fun ArtSpacePreview() {
-    ArtSpace()
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                colors = topAppBarColors(
+                    containerColor = colorResource(R.color.purple_500),
+                    titleContentColor = colorResource(R.color.white)
+                ),
+                title = {
+                    Text(text = stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
+                }
+            )
+        }
+    ) {
+        ArtSpace()
+    }
 }
