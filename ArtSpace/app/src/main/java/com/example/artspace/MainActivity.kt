@@ -83,7 +83,7 @@ class Artwork(
 
 val myImgResList = listOf(
     Artwork(imgResourceId = R.drawable.cica1,  titleStringId = R.string.title1, artistStringId = R.string.artist1)
-   ,Artwork(imgResourceId = R.drawable.cica4,  titleStringId = R.string.title2, artistStringId = R.string.artist2)
+   ,Artwork(imgResourceId = R.drawable.cica2,  titleStringId = R.string.title2, artistStringId = R.string.artist2)
    ,Artwork(imgResourceId = R.drawable.kutya1, titleStringId = R.string.title3, artistStringId = R.string.artist3)
    ,Artwork(imgResourceId = R.drawable.cica3,  titleStringId = R.string.title4, artistStringId = R.string.artist4)
    ,Artwork(imgResourceId = R.drawable.kutya2, titleStringId = R.string.title5, artistStringId = R.string.artist5)
