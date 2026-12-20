@@ -47,6 +47,7 @@ import com.example.affirmations.data.Datasource
 import com.example.affirmations.model.Affirmation
 import com.example.affirmations.ui.theme.AffirmationsTheme
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.text.style.TextAlign
 
 class MainActivity : ComponentActivity() {
 
@@ -78,7 +79,7 @@ fun AffirmationsApp() {
                                     .calculateEndPadding(layoutDirection),
                             ),
     ) {
-        val ds = Datasource();
+        val ds = Datasource()
         AffirmationList(ds.loadAffirmations())
     }
 }
@@ -86,7 +87,7 @@ fun AffirmationsApp() {
 @Composable
 fun AffirmationCard(affirmation: Affirmation, modifier: Modifier = Modifier) {
     Card(modifier = modifier) {
-        Column(){
+        Column{
             Image(
                    painter = painterResource(affirmation.imageResourceId)
                   ,contentDescription = stringResource(affirmation.stringResourceId)
@@ -94,9 +95,11 @@ fun AffirmationCard(affirmation: Affirmation, modifier: Modifier = Modifier) {
                   ,contentScale = ContentScale.Crop
             )
             Text(
-                text = stringResource(affirmation.stringResourceId) // LocalContext.current.getString(affirmation.stringResourceId),
+                // text = LocalContext.current.getString(affirmation.stringResourceId)
+                text = stringResource(affirmation.stringResourceId)
                ,modifier = Modifier.padding(16.dp)
-               ,style = MaterialTheme.typography.headlineSmall
+               ,style = MaterialTheme.typography.titleMedium
+               ,textAlign = TextAlign.Center
             )
         }
     }
@@ -125,7 +128,7 @@ private fun AffirmationCardPreview() {
 @Preview
 @Composable
 private fun AffirmationListPreview() {
-    val ds = Datasource();
+    val ds = Datasource()
     AffirmationList(
         ds.loadAffirmations()
     )
